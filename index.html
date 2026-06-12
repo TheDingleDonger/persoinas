@@ -1,0 +1,1528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Midnight Spirit — A Persona 4 Revival Fan Incremental</title>
+<style>
+  :root{
+    --yellow:#ffd60a;
+    --yellow2:#ffea3a;
+    --black:#0b0b0d;
+    --panel:#101013;
+    --edge:#26262c;
+    --red:#e8332a;
+    --tvblue:#3a5cff;
+    --text:#f4f1e4;
+    --muted:#b3ad93;
+    --good:#7be08a;
+    --aura:#6ca0ff;
+    --ink:#b9b39a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    color:var(--text);
+    font-family:"Segoe UI", system-ui, Arial, sans-serif;
+    overflow-x:hidden;
+    transition:background .4s ease;
+  }
+  /* ---- switchable page backgrounds ---- */
+  body.bg-midnight{background:radial-gradient(900px 540px at 50% -10%, #383008 0%, #0d0c08 60%);--ink:#b9b39a}
+  body.bg-junes{background:linear-gradient(180deg,#ffe9bd 0%,#f7c468 55%,#e09a36 100%);--ink:#5a3a10}
+  body.bg-samegawa{background:linear-gradient(180deg,#aadcec 0%,#69b193 55%,#2f6e51 100%);--ink:#143a30}
+  body.bg-yasogami{background:linear-gradient(180deg,#f6dca6 0%,#d9b070 60%,#b98c4e 100%);--ink:#4a3210}
+  body.bg-velvet{background:linear-gradient(180deg,#070d2e 0%,#101c54 55%,#0a0f33 100%);--ink:#9aa4d8}
+
+  h1,h2,.spirit-num,.persona-name,.big-btn,.ao-btn,.datebox{
+    font-family:Impact, "Arial Narrow Bold", "Segoe UI", sans-serif;
+    letter-spacing:.5px;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:18px 20px 60px;position:relative;z-index:2}
+  header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+  h1{font-size:36px;color:#fff;text-transform:uppercase;text-shadow:3px 3px 0 #000;transform:skew(-6deg)}
+  h1 span{color:var(--yellow)}
+  .subtitle{color:var(--ink);font-size:13px;font-weight:600;max-width:330px}
+
+  /* ---- P4 calendar / weather HUD ---- */
+  .datebox{
+    margin-left:auto;background:var(--yellow);color:#0b0b0d;padding:8px 16px;border-radius:6px;
+    transform:skew(-8deg);font-size:24px;display:flex;gap:12px;align-items:center;
+    box-shadow:5px 5px 0 rgba(0,0,0,.5);
+    background-image:radial-gradient(circle, rgba(0,0,0,.10) 1px, transparent 1.6px);background-size:7px 7px;
+  }
+  .datebox>*{transform:skew(8deg)}
+  .datebox .dow{font-size:14px;padding:3px 8px;border-radius:4px;background:#101014;color:var(--yellow);font-family:"Segoe UI";font-weight:800}
+  .datebox .dow.sun{background:#d22a1e;color:#fff}
+  .datebox .dow.sat{background:#2546c8;color:#fff}
+  .datebox .wx{font-size:13px;font-family:"Segoe UI";font-weight:800;text-transform:uppercase}
+
+  .layout{display:grid;grid-template-columns:390px 1fr;gap:18px}
+  @media (max-width:900px){.layout{grid-template-columns:1fr}}
+
+  .panel{
+    background:rgba(13,13,16,.95);border:2px solid var(--edge);border-left:6px solid var(--yellow);
+    border-radius:10px;padding:16px;box-shadow:0 8px 26px rgba(0,0,0,.4);
+  }
+  .panel h2{
+    display:inline-block;background:var(--yellow);color:#0b0b0d;padding:3px 18px 3px 12px;
+    transform:skew(-10deg);font-size:17px;text-transform:uppercase;margin-bottom:12px;
+    background-image:radial-gradient(circle, rgba(0,0,0,.16) 1px, transparent 1.6px);background-size:7px 7px;
+  }
+  .panel h2>span{display:inline-block;transform:skew(10deg)}
+
+  /* ---- Spirit readout ---- */
+  .spiritbox{
+    border:2px solid var(--yellow);
+    background:linear-gradient(180deg,#17150c,#0c0b08);
+    border-radius:10px;padding:12px 14px;margin-bottom:10px;
+    font-family:Consolas,"Courier New",monospace;
+  }
+  .spiritbox .label{color:var(--yellow);font-size:11px;text-transform:uppercase;letter-spacing:2px}
+  .spirit-num{font-size:36px;color:#ffe97a;line-height:1.1;font-variant-numeric:tabular-nums;text-shadow:0 0 12px rgba(255,214,10,.35)}
+  .spiritbox .row{display:flex;justify-content:space-between;color:#cdbf72;font-size:13px;margin-top:6px}
+  .wxnote{color:var(--muted);font-size:12px;margin-bottom:10px;min-height:16px}
+
+  /* ---- Character stage ---- */
+  .persona-name{font-size:19px;text-align:center;text-transform:uppercase;margin-bottom:4px;min-height:24px;color:var(--text)}
+  .buffbadge{
+    display:none;margin:0 auto 6px;width:max-content;background:#6cd0ff;color:#06283a;
+    font-size:12px;font-weight:800;border-radius:5px;padding:2px 10px;
+  }
+  .buffbadge.on{display:block}
+  .stage{
+    position:relative;width:100%;height:330px;border:2px solid #000;cursor:pointer;border-radius:12px;
+    overflow:hidden;outline-offset:4px;display:block;background:#0c0b07;padding:0;
+  }
+  .stage:focus-visible{outline:3px solid var(--yellow)}
+  #scene{position:absolute;inset:0;z-index:0;transition:opacity .3s}
+  body.bg-midnight #scene{background:
+    repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 2px, transparent 2px 4px),
+    radial-gradient(440px 190px at 50% 100%, rgba(255,214,10,.20), transparent 70%),
+    linear-gradient(180deg,#1d1b10,#0c0b07)}
+  body.bg-junes #scene{background:
+    repeating-linear-gradient(90deg, #e8332a 0 28px, #fff8ee 28px 56px) top/100% 26px no-repeat,
+    linear-gradient(180deg,#ffeec9 26px, #f6c66a 70%, #c98531)}
+  body.bg-samegawa #scene{background:
+    linear-gradient(180deg,#bfe7f2 0%, #8ed0d8 44%, #3f8fae 44.5%, #2e7a93 60%, #3f9460 60.5%, #2c6b43)}
+  body.bg-yasogami #scene{background:
+    linear-gradient(90deg, transparent 0 8%, rgba(255,240,190,.55) 8% 24%, transparent 24% 36%, rgba(255,240,190,.55) 36% 52%, transparent 52%) top/100% 56% no-repeat,
+    linear-gradient(180deg,#caa264 0 70%, #8a6436 70% 73%, #6e4f2a 73%)}
+  body.bg-velvet #scene{background:
+    radial-gradient(320px 150px at 50% 100%, rgba(90,120,255,.30), transparent 70%),
+    repeating-linear-gradient(90deg,#15205e 0 30px,#0d1546 30px 60px)}
+  .stage::after{
+    content:"";position:absolute;left:50%;bottom:6px;transform:translateX(-50%);
+    width:230px;height:42px;border-radius:50%;
+    background:radial-gradient(closest-side, rgba(0,0,0,.5), transparent 75%);z-index:1;pointer-events:none;
+  }
+  #personaArt{
+    position:absolute;left:50%;bottom:46px;transform:translateX(-50%);
+    height:235px;width:210px;opacity:.92;z-index:2;pointer-events:none;
+    filter:drop-shadow(0 0 16px var(--aura));
+  }
+  #personaArt svg{height:100%;width:100%}
+  .stage svg.hero{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);height:280px;transition:transform .07s ease;z-index:3}
+  .stage.punch svg.hero{transform:translateX(-50%) translateY(2px) scale(1.03)}
+  #slash{opacity:0;transition:opacity .1s ease}
+  .stage.punch #slash{opacity:.95}
+  @media (prefers-reduced-motion: no-preference){
+    .hero .bodygrp{animation:idle 2.8s ease-in-out infinite}
+    #personaArt{animation:pfloat 3.2s ease-in-out infinite}
+    @keyframes idle{0%,100%{transform:translateY(0)}50%{transform:translateY(3px)}}
+    @keyframes pfloat{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-8px)}}
+  }
+  .orb-hint{position:absolute;left:0;right:0;bottom:4px;color:#e8e2c4;font-size:12px;z-index:4;
+    text-shadow:0 1px 3px #000;background:rgba(0,0,0,.28);padding:2px 0}
+
+  .float-num{
+    position:absolute;pointer-events:none;font-family:Impact,sans-serif;
+    color:var(--yellow);font-size:20px;text-shadow:2px 2px 0 rgba(0,0,0,.8);
+    animation:risenum .9s ease-out forwards;z-index:7;white-space:nowrap;
+  }
+  .float-num.crit{color:#fff;font-size:27px;text-shadow:2px 2px 0 var(--red), 4px 4px 0 #000}
+  @keyframes risenum{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-70px)}}
+  .impact{
+    position:absolute;width:26px;height:26px;pointer-events:none;z-index:6;
+    background:radial-gradient(circle,#fff 0 30%,var(--aura) 55%,transparent 70%);
+    border-radius:50%;animation:pop .25s ease-out forwards;
+  }
+  @keyframes pop{from{transform:scale(.4);opacity:1}to{transform:scale(1.8);opacity:0}}
+  .particle{
+    position:absolute;width:6px;height:14px;border-radius:4px;pointer-events:none;
+    background:var(--aura);filter:blur(1px);opacity:.8;z-index:1;
+    animation:floatup 1.3s ease-in forwards;
+  }
+  @keyframes floatup{from{transform:translateY(0);opacity:.8}to{transform:translateY(-150px);opacity:0}}
+
+  /* ---- tarot card crush ---- */
+  .tcard{
+    position:absolute;width:26px;height:38px;border-radius:4px;pointer-events:none;z-index:6;
+    background:linear-gradient(160deg,#21318f,#3a5cff);border:2px solid #cfe0ff;
+    box-shadow:0 0 14px rgba(90,130,255,.9);
+    animation:cardpop .32s ease-out forwards;
+  }
+  .tcard::after{content:"";position:absolute;inset:4px;border:1px solid rgba(207,224,255,.7);border-radius:2px}
+  @keyframes cardpop{0%{transform:scale(.3) rotate(-14deg);opacity:1}60%{transform:scale(1.1) rotate(4deg);opacity:1}100%{transform:scale(1.25) rotate(8deg);opacity:0}}
+  .cshard{
+    position:absolute;width:7px;height:7px;background:#9fc0ff;pointer-events:none;z-index:6;
+    animation:shardfly .5s ease-out forwards;
+  }
+  .cshard.gold{background:var(--yellow);width:9px;height:9px}
+  @keyframes shardfly{to{transform:translate(var(--dx),var(--dy)) rotate(var(--rr));opacity:0}}
+
+  /* ---- All-Out Attack ---- */
+  .allout{display:flex;gap:10px;align-items:center;margin-top:12px}
+  .ao-meter{flex:1;height:14px;background:#0d0c08;border:1px solid var(--edge);border-radius:8px;overflow:hidden}
+  .ao-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--red),var(--yellow));transition:width .15s}
+  .ao-btn{
+    background:linear-gradient(180deg,#ff6a4d,var(--red));border:none;color:#fff;
+    font-size:14px;font-weight:700;border-radius:8px;padding:9px 14px;cursor:pointer;white-space:nowrap;
+    text-transform:uppercase;
+  }
+  .ao-btn:disabled{background:#2a2a31;color:#777e8c;cursor:not-allowed}
+  .ao-btn:focus-visible{outline:3px solid var(--yellow)}
+  .aoburst{position:absolute;inset:0;z-index:9;pointer-events:none;background:rgba(8,8,10,.85);animation:aofade .9s forwards;overflow:hidden}
+  .aostar{
+    position:absolute;inset:-45%;
+    background:repeating-conic-gradient(from 0deg,#fff 0 6deg,transparent 6deg 26deg);
+    -webkit-mask:radial-gradient(circle at 50% 50%, #000 0 58%, transparent 74%);
+    mask:radial-gradient(circle at 50% 50%, #000 0 58%, transparent 74%);
+    animation:aospin .9s linear;opacity:.92;
+  }
+  .aotext{
+    position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) skew(-10deg) rotate(-5deg);
+    font-family:Impact,sans-serif;font-size:62px;color:#fff;background:var(--red);
+    padding:2px 28px;box-shadow:8px 8px 0 #000;letter-spacing:2px;
+  }
+  @keyframes aofade{0%{opacity:1}70%{opacity:1}100%{opacity:0}}
+  @keyframes aospin{from{transform:rotate(0deg)}to{transform:rotate(38deg)}}
+  .stage.shake{animation:shake .5s linear}
+  @keyframes shake{0%,100%{translate:0 0}20%{translate:4px -3px}40%{translate:-4px 2px}60%{translate:3px 3px}80%{translate:-3px -2px}}
+  @media (prefers-reduced-motion: reduce){.stage.shake{animation:none}.aostar{animation:none}}
+
+  /* ---- event mobs ---- */
+  .shadowmob{
+    position:absolute;width:58px;height:60px;border:none;background:none;cursor:pointer;z-index:8;
+    filter:drop-shadow(0 0 9px rgba(120,80,255,.8));padding:0;
+  }
+  @media (prefers-reduced-motion: no-preference){
+    .shadowmob{animation:wiggle .6s ease-in-out infinite}
+    @keyframes wiggle{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+  }
+  .shadowmob:focus-visible{outline:3px solid var(--tvblue);border-radius:10px}
+  .frostvisit{
+    position:absolute;bottom:8px;left:-72px;width:64px;height:76px;border:none;background:none;
+    cursor:pointer;z-index:8;padding:0;filter:drop-shadow(0 0 10px rgba(140,210,255,.9));
+  }
+  @media (prefers-reduced-motion: no-preference){
+    .frostvisit.walking{animation:frostwalk 9s linear forwards}
+    .frostvisit svg{animation:hop .45s ease-in-out infinite alternate}
+    @keyframes frostwalk{from{left:-72px}to{left:104%}}
+    @keyframes hop{from{transform:translateY(0)}to{transform:translateY(-7px)}}
+  }
+  .frostvisit:focus-visible{outline:3px solid #9fe2ff;border-radius:10px}
+  .tvevent{
+    position:absolute;width:110px;height:96px;border:none;background:none;cursor:pointer;z-index:8;padding:0;
+    filter:drop-shadow(0 0 14px rgba(255,230,120,.8));
+  }
+  .tvevent .tvscreen{animation:tvflick .3s steps(2) infinite}
+  @keyframes tvflick{0%{opacity:.75}100%{opacity:1}}
+  .tvevent:focus-visible{outline:3px solid var(--yellow);border-radius:10px}
+
+  /* ---- transformation flash ---- */
+  #flash{
+    position:fixed;inset:0;pointer-events:none;z-index:90;opacity:0;
+    background:radial-gradient(circle at 30% 60%, var(--aura), transparent 65%);
+  }
+  #flash.go{animation:flashanim .55s ease-out}
+  @keyframes flashanim{0%{opacity:0}25%{opacity:.85}100%{opacity:0}}
+
+  /* ---- list rows (activities / upgrades / personas) ---- */
+  .buy-toggle{margin-bottom:10px}
+  .buy-toggle button{background:#1a1a20;border:1px solid var(--edge);color:var(--text);padding:6px 12px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:700}
+  .buy-toggle button:focus-visible{outline:3px solid var(--yellow)}
+  .item{
+    display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;
+    background:#141417;border:1px solid var(--edge);border-radius:10px;
+    padding:9px 12px;margin-bottom:8px;
+  }
+  .item .avatar{width:38px;height:38px;flex:none}
+  .item .avatar svg{width:38px;height:38px;display:block}
+  .item .name{font-weight:700;font-size:14px}
+  .item .desc{color:var(--muted);font-size:12px;margin-top:2px}
+  .item .owned{color:var(--yellow);font-weight:700}
+  .item .arc{
+    display:inline-block;background:var(--yellow);color:#0b0b0d;font-size:10px;font-weight:800;
+    border-radius:3px;padding:1px 6px;margin-left:6px;vertical-align:1px;
+  }
+  .item button,.big-btn{
+    background:linear-gradient(180deg,var(--yellow2),#f0bf00);
+    border:none;color:#171200;font-weight:800;border-radius:8px;
+    padding:9px 14px;cursor:pointer;font-size:13px;white-space:nowrap;
+  }
+  .item button:disabled{background:#2a2a31;color:#777e8c;cursor:not-allowed}
+  .item button:focus-visible,.big-btn:focus-visible{outline:3px solid #fff}
+  .item .check{display:none;color:var(--good);font-weight:800;font-size:13px}
+  .item.bought{opacity:.55}
+  .item.bought button{display:none}
+  .item.bought .check{display:block}
+
+  .ups-panel{border-left-color:var(--red)}
+  .ups-panel h2{background:var(--red);color:#fff}
+  .pers-panel .item .name{color:var(--yellow)}
+  .locked{display:none}
+
+  /* ---- controls: audio + backdrop ---- */
+  .ctlrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+  .ctlrow .lbl{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:1px;font-weight:800}
+  .ctlbtn{
+    background:#1a1a20;border:1px solid var(--edge);color:var(--text);padding:6px 12px;
+    border-radius:8px;cursor:pointer;font-size:12px;font-weight:700;
+  }
+  .ctlbtn:focus-visible{outline:3px solid var(--yellow)}
+  .ctlbtn.audio-on{background:var(--yellow);color:#0b0b0d;border-color:#b89400}
+  .tracklabel{color:var(--muted);font-size:11px}
+  .bgbtn{
+    background:#1a1a20;border:1px solid var(--edge);color:var(--text);padding:5px 10px;
+    border-radius:7px;cursor:pointer;font-size:11.5px;font-weight:700;
+  }
+  .bgbtn.active{background:var(--yellow);color:#0b0b0d;border-color:#b89400}
+  .bgbtn.lockd{opacity:.45}
+  .bgbtn:focus-visible{outline:3px solid var(--yellow)}
+
+  /* ---- Velvet Room (prestige) ---- */
+  .velvetp{border-left-color:#5b74ff}
+  .velvetp h2{background:#5b74ff;color:#fff}
+  .velvetp p{font-size:13px;color:var(--muted);margin-bottom:10px;line-height:1.5}
+  .velvetp .stat{color:#9fb1ff;font-weight:700}
+  .big-btn{width:100%;font-size:16px;text-transform:uppercase;padding:12px}
+  .big-btn:disabled{background:#2a2a31;color:#777e8c;cursor:not-allowed}
+
+  /* ---- toasts ---- */
+  #toasts{position:fixed;right:18px;bottom:18px;display:flex;flex-direction:column;gap:8px;z-index:95}
+  .toast{
+    background:#101013;border:1px solid var(--yellow);color:var(--text);
+    border-radius:10px;padding:10px 14px;font-size:13px;max-width:330px;
+    animation:toastin .25s ease-out;box-shadow:4px 4px 0 rgba(0,0,0,.5);
+  }
+  @keyframes toastin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+  footer{margin-top:18px;color:var(--ink);font-size:12px;display:flex;gap:14px;flex-wrap:wrap;font-weight:600}
+  footer button{background:none;border:none;color:var(--ink);text-decoration:underline;cursor:pointer;font-size:12px;font-weight:600}
+
+  /* ---- TV static overlay ---- */
+  .static{
+    position:fixed;inset:0;pointer-events:none;z-index:60;opacity:.05;
+    background:repeating-linear-gradient(0deg, rgba(255,255,255,.5) 0 1px, rgba(0,0,0,.45) 1px 2px, transparent 2px 3px);
+  }
+  body.bg-midnight .static{opacity:.11}
+  @media (prefers-reduced-motion: no-preference){
+    .static{animation:staticmove .28s steps(3) infinite}
+    @keyframes staticmove{from{transform:translateY(0)}to{transform:translateY(3px)}}
+  }
+</style>
+</head>
+<body class="bg-midnight">
+<div class="static" aria-hidden="true"></div>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Midnight <span>Spirit</span></h1>
+      <div class="subtitle">Reach out to the truth. A fan-made incremental inspired by Persona 4 Revival.</div>
+    </div>
+    <div class="datebox" aria-live="off">
+      <span id="dateTxt">4/11</span>
+      <span class="dow" id="dowTxt">MON</span>
+      <span class="wx" id="wxTxt">☀ SUNNY</span>
+    </div>
+  </header>
+
+  <div class="layout">
+    <!-- LEFT: character -->
+    <div>
+      <div class="panel">
+        <div class="spiritbox">
+          <div class="label">Spirit // Reach Out To The Truth</div>
+          <div class="spirit-num" id="power">0</div>
+          <div class="row"><span id="pps">0 /sec</span><span id="ppc">1 /strike</span></div>
+        </div>
+        <div class="wxnote" id="wxNote"></div>
+
+        <div class="persona-name" id="personaName">No Persona — face the fog</div>
+        <div class="buffbadge" id="buffBadge"></div>
+        <button class="stage" id="stage" aria-label="Crush a tarot card to strike — gain Spirit">
+          <div id="scene" aria-hidden="true"></div>
+          <div id="personaArt" aria-hidden="true"></div>
+          <svg class="hero" id="heroSvg" viewBox="0 0 220 260" aria-hidden="true">
+            <g class="bodygrp">
+              <!-- legs / pants -->
+              <path d="M86 172 L84 208 L102 208 L105 179 L115 179 L118 208 L136 208 L134 172 Q110 182 86 172 Z" fill="#1a1b22" stroke="#000" stroke-width="2"/>
+              <!-- shoes -->
+              <path d="M83 207 L81 226 Q81 232 89 232 L102 232 L102 207 Z" fill="#4a3526" stroke="#2e2014" stroke-width="2"/>
+              <path d="M118 207 L118 232 L131 232 Q139 232 139 226 L137 207 Z" fill="#4a3526" stroke="#2e2014" stroke-width="2"/>
+              <!-- left arm -->
+              <path d="M88 128 L72 156" stroke="#15161c" stroke-width="15" stroke-linecap="round"/>
+              <circle cx="69" cy="163" r="8.5" fill="#f2cfa5" stroke="#c79c6b" stroke-width="1.5"/>
+              <!-- torso jacket -->
+              <path d="M86 119 Q110 111 134 119 L141 174 Q110 185 79 174 Z" fill="#15161c" stroke="#000" stroke-width="2"/>
+              <!-- shirt peek + collar -->
+              <path d="M104 118 L110 128 L116 118 Z" fill="#e8e8ee"/>
+              <path d="M96 112 L104 118 L110 113 L116 118 L124 112 L124 122 L110 130 L96 122 Z" fill="#1d1e26" stroke="#000" stroke-width="1.5"/>
+              <!-- zipper + emblem -->
+              <path d="M110 130 L110 178" stroke="#3a3c48" stroke-width="2"/>
+              <circle cx="98" cy="134" r="2.6" fill="var(--yellow)"/>
+              <!-- right arm: sword arm -->
+              <g id="armR">
+                <path d="M132 128 L148 156" stroke="#15161c" stroke-width="15" stroke-linecap="round"/>
+                <circle cx="151" cy="163" r="8.5" fill="#f2cfa5" stroke="#c79c6b" stroke-width="1.5"/>
+                <!-- katana -->
+                <path d="M153 158 L196 100" stroke="#cfd6e4" stroke-width="5" stroke-linecap="round"/>
+                <path d="M153 158 L196 100" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/>
+                <circle cx="153" cy="158" r="4.5" fill="#c9a227" stroke="#8a6e14" stroke-width="1.5"/>
+                <path d="M151 163 L145 174" stroke="#2c2c34" stroke-width="6" stroke-linecap="round"/>
+              </g>
+              <!-- head -->
+              <ellipse cx="110" cy="96" rx="30" ry="28" fill="#f2cfa5" stroke="#c79c6b" stroke-width="1.5"/>
+              <ellipse cx="80" cy="98" rx="5" ry="7" fill="#f2cfa5" stroke="#c79c6b" stroke-width="1.5"/>
+              <ellipse cx="140" cy="98" rx="5" ry="7" fill="#f2cfa5" stroke="#c79c6b" stroke-width="1.5"/>
+              <!-- hair: gray bowl -->
+              <path d="M80 104 Q70 58 110 52 Q150 58 140 104 L140 90 L132 82 L126 92 L120 80 L113 90 L107 79 L100 90 L94 80 L88 92 L82 84 L80 96 Z"
+                    fill="#b9bdc7" stroke="#7e848f" stroke-width="2" stroke-linejoin="round"/>
+              <!-- glasses -->
+              <rect x="89" y="90" width="17" height="11" rx="3.5" fill="rgba(214,228,255,.28)" stroke="#3a3f4a" stroke-width="2"/>
+              <rect x="114" y="90" width="17" height="11" rx="3.5" fill="rgba(214,228,255,.28)" stroke="#3a3f4a" stroke-width="2"/>
+              <path d="M106 95 L114 95" stroke="#3a3f4a" stroke-width="2"/>
+              <path d="M89 95 L82 94 M131 95 L138 94" stroke="#3a3f4a" stroke-width="2"/>
+              <!-- eyes / mouth -->
+              <ellipse cx="97.5" cy="96" rx="2.6" ry="3.8" fill="#15151c"/>
+              <ellipse cx="122.5" cy="96" rx="2.6" ry="3.8" fill="#15151c"/>
+              <path d="M104 113 Q110 116 116 113" fill="none" stroke="#9c6b3c" stroke-width="2.5" stroke-linecap="round"/>
+            </g>
+            <!-- slash arc -->
+            <path id="slash" d="M158 56 Q198 110 162 176" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity="0"/>
+          </svg>
+          <span class="orb-hint">Click to crush the card — Persona!</span>
+        </button>
+
+        <div class="allout">
+          <div class="ao-meter" aria-hidden="true"><div class="ao-fill" id="aoFill"></div></div>
+          <button class="ao-btn" id="aoBtn" disabled>All-Out 0%</button>
+        </div>
+
+        <div class="ctlrow">
+          <button class="ctlbtn" id="audioBtn">♪ AUDIO: OFF</button>
+          <span class="tracklabel" id="trackName">Original fan-made chiptunes</span>
+        </div>
+        <div class="ctlrow">
+          <span class="lbl">Backdrop:</span>
+          <span id="bgRow" style="display:contents"></span>
+        </div>
+      </div>
+
+      <div class="panel velvetp" style="margin-top:18px">
+        <h2><span>Velvet Room — New Cycle</span></h2>
+        <p>“This is the Velvet Room... a place between dream and reality.” Begin a <span class="stat">New Cycle</span> to earn <span class="stat">Arcana Cards</span> — each grants <span class="stat">+10%</span> to all Spirit gains, permanently. Your story resets; your bond with the Velvet Room does not.</p>
+        <p>Arcana Cards held: <span class="stat" id="arcana">0</span> (+<span id="arcanaBonus">0</span>%) · Reset now for: <span class="stat" id="arcanaGain">0</span></p>
+        <button class="big-btn" id="cycleBtn" disabled>Requires 1.00M total Spirit</button>
+      </div>
+    </div>
+
+    <!-- RIGHT: activities / upgrades / personas -->
+    <div>
+      <div class="panel">
+        <h2><span>Daily Activities</span></h2>
+        <div class="buy-toggle"><button id="buyAmt" title="Toggle purchase amount">Buy ×1</button></div>
+        <div id="gens"></div>
+      </div>
+
+      <div class="panel ups-panel" style="margin-top:18px">
+        <h2><span>Upgrades</span></h2>
+        <div id="ups"></div>
+        <div class="desc" id="upHint" style="color:var(--muted);font-size:12px">Earn Spirit to reveal upgrades.</div>
+      </div>
+
+      <div class="panel pers-panel" style="margin-top:18px">
+        <h2><span>Personas</span></h2>
+        <div id="personas"></div>
+        <div class="desc" id="persHint" style="color:var(--muted);font-size:12px">Raise your Spirit to sense new Personas in the Sea of Souls.</div>
+      </div>
+
+      <footer>
+        <span>Progress auto-saves to this browser.</span>
+        <button id="saveBtn">Save now</button>
+        <button id="wipeBtn">Wipe save</button>
+        <span>Unofficial fan project — Persona is © ATLUS / SEGA. All music here is original fan-made chiptune.</span>
+      </footer>
+    </div>
+  </div>
+</div>
+
+<div id="flash"></div>
+<div id="toasts" aria-live="polite"></div>
+
+<script>
+"use strict";
+
+/* ---------- safe storage ---------- */
+const store = {
+  get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
+  set(k,v){ try { localStorage.setItem(k,v); } catch(e){} },
+  del(k){ try { localStorage.removeItem(k); } catch(e){} }
+};
+const reduceMotion = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- persona art ---------- */
+const PERSONA_ART = {
+  izanagi:
+    '<path d="M84 96 L60 192 L82 178 L90 198 L100 184 L110 198 L118 178 L140 192 L116 96 Z" fill="#101018" stroke="#000" stroke-width="2"/>'+
+    '<path d="M100 28 L82 60 L84 150 Q100 162 116 150 L118 60 Z" fill="#14141e" stroke="#000" stroke-width="2"/>'+
+    '<path d="M84 70 L56 112" stroke="#14141e" stroke-width="12" stroke-linecap="round"/>'+
+    '<path d="M116 70 L146 96" stroke="#14141e" stroke-width="12" stroke-linecap="round"/>'+
+    '<path d="M146 96 L196 26" stroke="#b9c6d8" stroke-width="6" stroke-linecap="round"/>'+
+    '<path d="M146 96 L196 26" stroke="#fff" stroke-width="2" stroke-linecap="round"/>'+
+    '<circle cx="146" cy="96" r="6" fill="#3a3f4a"/>'+
+    '<path d="M84 46 L100 56 L116 46 L116 36 L100 45 L84 36 Z" fill="#101018"/>'+
+    '<ellipse cx="100" cy="33" rx="15" ry="17" fill="#e8ecf2" stroke="#9aa4b4" stroke-width="2"/>'+
+    '<path d="M92 31 L98 33 M102 33 L108 31" stroke="#101018" stroke-width="2.5" stroke-linecap="round"/>',
+  jackfrost:
+    '<path d="M100 12 Q64 16 58 46 L74 40 Q70 58 84 62 L100 52 L116 62 Q130 58 126 40 L142 46 Q136 16 100 12 Z" fill="#2a5fd0" stroke="#16357e" stroke-width="3"/>'+
+    '<circle cx="58" cy="46" r="7" fill="#fff" stroke="#16357e" stroke-width="2.5"/>'+
+    '<circle cx="142" cy="46" r="7" fill="#fff" stroke="#16357e" stroke-width="2.5"/>'+
+    '<circle cx="100" cy="86" r="44" fill="#fff" stroke="#9db4d8" stroke-width="3"/>'+
+    '<ellipse cx="84" cy="80" rx="6" ry="9" fill="#101018"/><ellipse cx="116" cy="80" rx="6" ry="9" fill="#101018"/>'+
+    '<path d="M76 96 Q100 118 124 96 Q118 114 100 114 Q82 114 76 96 Z" fill="#101018"/>'+
+    '<path d="M64 124 L76 136 L88 124 L100 136 L112 124 L124 136 L136 124 L128 144 L72 144 Z" fill="#2a5fd0" stroke="#16357e" stroke-width="3"/>'+
+    '<ellipse cx="100" cy="168" rx="36" ry="30" fill="#fff" stroke="#9db4d8" stroke-width="3"/>'+
+    '<path d="M66 154 Q46 160 42 174" stroke="#fff" stroke-width="12" stroke-linecap="round"/>'+
+    '<path d="M134 154 Q154 160 158 174" stroke="#fff" stroke-width="12" stroke-linecap="round"/>'+
+    '<ellipse cx="82" cy="202" rx="17" ry="9" fill="#2a5fd0" stroke="#16357e" stroke-width="3"/>'+
+    '<ellipse cx="118" cy="202" rx="17" ry="9" fill="#2a5fd0" stroke="#16357e" stroke-width="3"/>',
+  kingfrost:
+    '<path d="M56 122 L144 122 L162 204 L38 204 Z" fill="#b03028" stroke="#6e1c16" stroke-width="3"/>'+
+    '<path d="M70 40 L78 16 L90 34 L100 12 L110 34 L122 16 L130 40 Z" fill="#ffd24a" stroke="#b8860b" stroke-width="3"/>'+
+    '<rect x="70" y="38" width="60" height="9" fill="#ffd24a" stroke="#b8860b" stroke-width="2.5"/>'+
+    '<circle cx="100" cy="92" r="47" fill="#fff" stroke="#9db4d8" stroke-width="3"/>'+
+    '<ellipse cx="84" cy="86" rx="6" ry="9" fill="#101018"/><ellipse cx="116" cy="86" rx="6" ry="9" fill="#101018"/>'+
+    '<path d="M76 102 Q100 122 124 102 Q118 118 100 118 Q82 118 76 102 Z" fill="#101018"/>'+
+    '<path d="M62 132 L76 144 L90 132 L100 144 L110 132 L124 144 L138 132 L130 152 L70 152 Z" fill="#ffd24a" stroke="#b8860b" stroke-width="3"/>'+
+    '<ellipse cx="100" cy="176" rx="40" ry="30" fill="#fff" stroke="#9db4d8" stroke-width="3"/>'+
+    '<ellipse cx="80" cy="208" rx="18" ry="9" fill="#ffd24a" stroke="#b8860b" stroke-width="3"/>'+
+    '<ellipse cx="120" cy="208" rx="18" ry="9" fill="#ffd24a" stroke="#b8860b" stroke-width="3"/>',
+  blackfrost:
+    '<path d="M100 12 Q64 16 58 46 L74 40 Q70 58 84 62 L100 52 L116 62 Q130 58 126 40 L142 46 Q136 16 100 12 Z" fill="#3a2a8f" stroke="#1d1450" stroke-width="3"/>'+
+    '<circle cx="58" cy="46" r="7" fill="#b48cff" stroke="#1d1450" stroke-width="2.5"/>'+
+    '<circle cx="142" cy="46" r="7" fill="#b48cff" stroke="#1d1450" stroke-width="2.5"/>'+
+    '<circle cx="100" cy="86" r="44" fill="#241f3a" stroke="#0f0c20" stroke-width="3"/>'+
+    '<circle cx="84" cy="78" r="7" fill="#ffd24a"/><circle cx="116" cy="78" r="7" fill="#ffd24a"/>'+
+    '<path d="M74 96 Q100 120 126 96 L120 110 L112 100 L104 112 L96 100 L88 112 L80 100 Z" fill="#fff"/>'+
+    '<path d="M64 124 L76 136 L88 124 L100 136 L112 124 L124 136 L136 124 L128 144 L72 144 Z" fill="#3a2a8f" stroke="#1d1450" stroke-width="3"/>'+
+    '<ellipse cx="100" cy="168" rx="36" ry="30" fill="#241f3a" stroke="#0f0c20" stroke-width="3"/>'+
+    '<ellipse cx="82" cy="202" rx="17" ry="9" fill="#3a2a8f" stroke="#1d1450" stroke-width="3"/>'+
+    '<ellipse cx="118" cy="202" rx="17" ry="9" fill="#3a2a8f" stroke="#1d1450" stroke-width="3"/>',
+  yatagarasu:
+    '<circle cx="100" cy="100" r="64" fill="#ffcf4d" opacity=".92"/>'+
+    '<circle cx="100" cy="100" r="64" fill="none" stroke="#ff9d2e" stroke-width="5"/>'+
+    '<path d="M70 96 Q32 74 20 92 Q44 96 38 110 Q60 112 68 104 Z" fill="#15151c"/>'+
+    '<path d="M130 96 Q168 74 180 92 Q156 96 162 110 Q140 112 132 104 Z" fill="#15151c"/>'+
+    '<ellipse cx="100" cy="106" rx="34" ry="24" fill="#15151c"/>'+
+    '<path d="M70 112 L44 128 L72 122 Z" fill="#15151c"/>'+
+    '<circle cx="126" cy="86" r="13" fill="#15151c"/>'+
+    '<path d="M137 86 L154 90 L137 94 Z" fill="#e8a23f"/>'+
+    '<circle cx="128" cy="83" r="3" fill="#ffcf4d"/>'+
+    '<path d="M88 128 L84 150 M100 130 L100 152 M112 128 L116 150" stroke="#e8a23f" stroke-width="4" stroke-linecap="round"/>',
+  trumpeter:
+    '<path d="M100 16 Q66 28 70 86 L62 192 Q100 206 138 192 L130 86 Q134 28 100 16 Z" fill="#1d6e6e" stroke="#0e3d3d" stroke-width="3"/>'+
+    '<path d="M148 46 L148 92 L136 84 L124 94 L124 56 Z" fill="#c0392b" stroke="#7e221a" stroke-width="2" opacity=".9"/>'+
+    '<circle cx="100" cy="60" r="24" fill="#f2f2ec" stroke="#b9b9a8" stroke-width="2.5"/>'+
+    '<circle cx="91" cy="56" r="5" fill="#101018"/><circle cx="109" cy="56" r="5" fill="#101018"/>'+
+    '<path d="M88 72 H112 M93 67 V77 M100 67 V78 M107 67 V77" stroke="#8a8a7a" stroke-width="2.5"/>'+
+    '<path d="M112 70 L168 38" stroke="#ffd24a" stroke-width="6" stroke-linecap="round"/>'+
+    '<path d="M160 26 L184 36 L164 52 Z" fill="#ffd24a" stroke="#b8860b" stroke-width="2.5"/>'+
+    '<path d="M78 120 H122 M74 152 H126" stroke="#0e3d3d" stroke-width="3"/>',
+  yoshitsune:
+    '<path d="M50 36 L134 142" stroke="#cfd6e4" stroke-width="5" stroke-linecap="round"/>'+
+    '<path d="M150 36 L66 142" stroke="#cfd6e4" stroke-width="5" stroke-linecap="round"/>'+
+    '<path d="M100 6 Q74 14 76 36 Q90 24 100 26 Q110 24 124 36 Q126 14 100 6 Z" fill="#ffd24a" stroke="#b8860b" stroke-width="2.5"/>'+
+    '<path d="M78 46 Q78 26 100 26 Q122 26 122 46 L118 58 L82 58 Z" fill="#c0392b" stroke="#7e221a" stroke-width="3"/>'+
+    '<rect x="88" y="48" width="24" height="16" rx="6" fill="#e8ecf2" stroke="#9aa4b4" stroke-width="2"/>'+
+    '<path d="M92 55 L98 56 M102 56 L108 55" stroke="#101018" stroke-width="2" stroke-linecap="round"/>'+
+    '<ellipse cx="66" cy="76" rx="15" ry="11" fill="#c0392b" stroke="#7e221a" stroke-width="3"/>'+
+    '<ellipse cx="134" cy="76" rx="15" ry="11" fill="#c0392b" stroke="#7e221a" stroke-width="3"/>'+
+    '<path d="M76 64 L124 64 L132 122 L100 134 L68 122 Z" fill="#c0392b" stroke="#7e221a" stroke-width="3"/>'+
+    '<path d="M74 84 H126 M72 102 H128" stroke="#ffd24a" stroke-width="3"/>'+
+    '<path d="M80 130 L70 196 L94 196 L100 152 L106 196 L130 196 L120 130 Z" fill="#f2f2ec" stroke="#b9b9a8" stroke-width="2.5"/>',
+  okami:
+    '<circle cx="100" cy="98" r="80" fill="none" stroke="#ffd24a" stroke-width="6" opacity=".85"/>'+
+    '<path d="M84 96 L60 192 L82 178 L90 198 L100 184 L110 198 L118 178 L140 192 L116 96 Z" fill="#f2f2f6" stroke="#b9bdd0" stroke-width="2.5"/>'+
+    '<path d="M100 28 L82 60 L84 150 Q100 162 116 150 L118 60 Z" fill="#fff" stroke="#b9bdd0" stroke-width="2.5"/>'+
+    '<path d="M84 70 L56 112" stroke="#f2f2f6" stroke-width="12" stroke-linecap="round"/>'+
+    '<path d="M116 70 L146 96" stroke="#f2f2f6" stroke-width="12" stroke-linecap="round"/>'+
+    '<path d="M146 96 L198 22" stroke="#ffd24a" stroke-width="6" stroke-linecap="round"/>'+
+    '<path d="M146 96 L198 22" stroke="#fff7d0" stroke-width="2" stroke-linecap="round"/>'+
+    '<circle cx="146" cy="96" r="6" fill="#c9a227"/>'+
+    '<path d="M84 46 L100 56 L116 46 L116 36 L100 45 L84 36 Z" fill="#e2e6f2" stroke="#b9bdd0" stroke-width="2"/>'+
+    '<ellipse cx="100" cy="33" rx="15" ry="17" fill="#d8dde8" stroke="#9aa4b4" stroke-width="2"/>'+
+    '<path d="M92 31 L98 33 M102 33 L108 31" stroke="#3a4a6e" stroke-width="2.5" stroke-linecap="round"/>'
+};
+function personaSvgFull(id){
+  return '<svg viewBox="0 0 200 220" aria-hidden="true">' + (PERSONA_ART[id]||"") + '</svg>';
+}
+
+/* ---------- small icons ---------- */
+function genIcon(kind){
+  const wrap = inner => '<svg viewBox="0 0 40 40" aria-hidden="true">'+inner+'</svg>';
+  switch(kind){
+    case "envelope":
+      return wrap('<rect x="5" y="11" width="30" height="20" rx="3" fill="#f2eee0" stroke="#9a937a" stroke-width="2"/><path d="M5 13 L20 24 L35 13" fill="none" stroke="#9a937a" stroke-width="2"/>');
+    case "book":
+      return wrap('<path d="M20 9 Q12 5 5 8 L5 31 Q12 28 20 32 Q28 28 35 31 L35 8 Q28 5 20 9 Z" fill="#e8d9a8" stroke="#8a7a42" stroke-width="2"/><path d="M20 9 V32" stroke="#8a7a42" stroke-width="2"/>');
+    case "kick":
+      return wrap('<path d="M6 26 L20 22 L30 28 Q34 31 30 33 L10 33 Q5 31 6 26 Z" fill="#3a7d44" stroke="#1f4a26" stroke-width="2"/><path d="M24 10 L33 6 M26 14 L35 12 M27 18 L36 18" stroke="#ffd60a" stroke-width="2.5" stroke-linecap="round"/>');
+    case "bag":
+      return wrap('<path d="M9 14 H31 L29 34 H11 Z" fill="#e8332a" stroke="#8e1812" stroke-width="2"/><path d="M14 14 Q14 7 20 7 Q26 7 26 14" fill="none" stroke="#8e1812" stroke-width="2.5"/><path d="M14 24 Q20 29 26 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>');
+    case "bowl":
+      return wrap('<path d="M6 18 H34 Q33 32 20 32 Q7 32 6 18 Z" fill="#c0392b" stroke="#7e221a" stroke-width="2"/><path d="M10 14 Q14 10 18 14 M18 12 Q22 8 26 12 M24 14 Q28 10 32 14" fill="none" stroke="#d8d4c0" stroke-width="2" stroke-linecap="round"/>');
+    case "fish":
+      return wrap('<path d="M6 20 Q16 10 26 16 L34 10 L32 20 L34 30 L26 24 Q16 30 6 20 Z" fill="#5f9fc4" stroke="#2e5e7e" stroke-width="2"/><circle cx="13" cy="19" r="2" fill="#101018"/>');
+    case "fan":
+      return wrap('<path d="M20 32 L6 12 Q20 2 34 12 Z" fill="#d2453a" stroke="#7e221a" stroke-width="2"/><path d="M20 32 L13 11 M20 32 L20 8 M20 32 L27 11" stroke="#7e221a" stroke-width="1.6"/>');
+    case "yarn":
+      return wrap('<circle cx="18" cy="22" r="12" fill="#c47bd0" stroke="#7e3a8a" stroke-width="2"/><path d="M8 18 Q18 24 28 18 M8 26 Q18 20 28 26" fill="none" stroke="#7e3a8a" stroke-width="1.8"/><path d="M28 12 L36 6" stroke="#7e3a8a" stroke-width="2" stroke-linecap="round"/>');
+    case "cap":
+      return wrap('<path d="M8 24 Q8 12 20 12 Q32 12 32 24 Z" fill="#27418f" stroke="#13234e" stroke-width="2"/><path d="M5 24 H35 L32 29 H8 Z" fill="#27418f" stroke="#13234e" stroke-width="2"/>');
+    case "door":
+      return wrap('<rect x="10" y="6" width="20" height="30" rx="9" fill="#2235a8" stroke="#101a52" stroke-width="2.5"/><circle cx="25" cy="22" r="2" fill="#ffd60a"/><path d="M16 12 Q20 9 24 12" stroke="#8fa2ff" stroke-width="2" fill="none"/>');
+  }
+  return "";
+}
+function upIcon(kind){
+  const wrap = inner => '<svg viewBox="0 0 40 40" aria-hidden="true">'+inner+'</svg>';
+  switch(kind){
+    case "glasses":
+      return wrap('<circle cx="13" cy="22" r="7" fill="rgba(214,228,255,.3)" stroke="#ffd60a" stroke-width="2.5"/><circle cx="27" cy="22" r="7" fill="rgba(214,228,255,.3)" stroke="#ffd60a" stroke-width="2.5"/><path d="M20 22 H20 M6 22 H4 M34 22 H36 M18 21 Q20 19 22 21" stroke="#ffd60a" stroke-width="2.5"/>');
+    case "card":
+      return wrap('<rect x="11" y="6" width="18" height="28" rx="3" fill="#21318f" stroke="#cfe0ff" stroke-width="2"/><path d="M20 13 L22.4 18 L28 18.6 L24 22.4 L25 28 L20 25.2 L15 28 L16 22.4 L12 18.6 L17.6 18 Z" fill="#cfe0ff"/>');
+    case "sword":
+      return wrap('<path d="M8 32 L28 8" stroke="#cfd6e4" stroke-width="4" stroke-linecap="round"/><path d="M28 8 L33 5" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M10 26 L16 32" stroke="#c9a227" stroke-width="4" stroke-linecap="round"/><path d="M6 36 L10 32" stroke="#2c2c34" stroke-width="4" stroke-linecap="round"/>');
+    case "star":
+      return wrap('<path d="M20 4 L24 15 L36 15 L26 22 L30 34 L20 27 L10 34 L14 22 L4 15 L16 15 Z" fill="#e8332a" stroke="#8e1812" stroke-width="2"/>');
+    case "mic":
+      return wrap('<rect x="16" y="6" width="8" height="14" rx="4" fill="#d8d4c8" stroke="#7e7a6e" stroke-width="2"/><path d="M11 16 Q11 26 20 26 Q29 26 29 16 M20 26 V34 M14 34 H26" fill="none" stroke="#7e7a6e" stroke-width="2.5" stroke-linecap="round"/>');
+    case "bear":
+      return wrap('<circle cx="12" cy="10" r="4" fill="#3a5cff" stroke="#16245e" stroke-width="2"/><circle cx="28" cy="10" r="4" fill="#3a5cff" stroke="#16245e" stroke-width="2"/><circle cx="20" cy="22" r="13" fill="#3a5cff" stroke="#16245e" stroke-width="2"/><ellipse cx="20" cy="25" rx="8" ry="7" fill="#f2f2ec"/><circle cx="16" cy="20" r="1.8" fill="#101018"/><circle cx="24" cy="20" r="1.8" fill="#101018"/><circle cx="20" cy="25" r="2" fill="#101018"/>');
+    case "drop":
+      return wrap('<path d="M20 4 Q31 18 31 25 Q31 35 20 35 Q9 35 9 25 Q9 18 20 4 Z" fill="#4fc3ff" stroke="#1d6e9e" stroke-width="2"/><circle cx="16" cy="25" r="3" fill="#d6f2ff"/>');
+    case "snow":
+      return wrap('<path d="M20 5 V35 M7 12 L33 28 M33 12 L7 28 M20 5 L16 9 M20 5 L24 9 M20 35 L16 31 M20 35 L24 31" stroke="#9fe2ff" stroke-width="2.5" stroke-linecap="round"/>');
+    case "tome":
+      return wrap('<rect x="8" y="6" width="24" height="28" rx="3" fill="#2235a8" stroke="#101a52" stroke-width="2.5"/><path d="M14 6 V34" stroke="#101a52" stroke-width="2"/><path d="M20 14 Q24 10 28 14 Q24 18 20 14 Z" fill="#ffd60a"/>');
+    case "mask":
+      return wrap('<ellipse cx="20" cy="20" rx="12" ry="15" fill="#f2f2ec" stroke="#9a937a" stroke-width="2"/><path d="M13 17 L18 19 M27 17 L22 19" stroke="#101018" stroke-width="2.5" stroke-linecap="round"/><path d="M15 27 Q20 30 25 27" stroke="#101018" stroke-width="2" fill="none"/>');
+    case "fog":
+      return wrap('<ellipse cx="14" cy="18" rx="9" ry="6" fill="#b9b9c4" opacity=".9"/><ellipse cx="25" cy="15" rx="9" ry="6" fill="#d2d2dc" opacity=".9"/><ellipse cx="20" cy="24" rx="13" ry="6" fill="#9a9aa8" opacity=".9"/>');
+  }
+  return "";
+}
+const SHADOW_SVG =
+  '<svg viewBox="0 0 60 60" aria-hidden="true">'+
+  '<path d="M30 5 Q51 9 53 30 Q55 48 39 53 Q30 57 21 53 Q5 48 7 30 Q9 9 30 5 Z" fill="#16121e" stroke="#06040c" stroke-width="2"/>'+
+  '<path d="M14 20 Q10 12 16 8 M46 20 Q50 12 44 8" stroke="#16121e" stroke-width="4" fill="none" stroke-linecap="round"/>'+
+  '<ellipse cx="30" cy="29" rx="13" ry="15" fill="#cfd6e8" stroke="#8a93ad" stroke-width="1.5"/>'+
+  '<ellipse cx="25" cy="27" rx="2.6" ry="4.2" fill="#101018"/><ellipse cx="35" cy="27" rx="2.6" ry="4.2" fill="#101018"/>'+
+  '<path d="M25 37 Q30 41 35 37" stroke="#101018" stroke-width="2" fill="none" stroke-linecap="round"/>'+
+  '</svg>';
+const TV_SVG =
+  '<svg viewBox="0 0 110 96" aria-hidden="true">'+
+  '<path d="M30 12 L52 2 M80 12 L62 0" stroke="#4a443a" stroke-width="3" stroke-linecap="round"/>'+
+  '<rect x="6" y="12" width="98" height="74" rx="10" fill="#3a332a" stroke="#181410" stroke-width="3"/>'+
+  '<rect x="14" y="20" width="68" height="58" rx="6" fill="#d8d4c8" class="tvscreen"/>'+
+  '<path d="M48 36 Q40 38 40 50 L38 70 L58 70 L56 50 Q56 38 48 36 Z" fill="#6e6658" opacity=".8"/>'+
+  '<circle cx="48" cy="32" r="7" fill="#6e6658" opacity=".8"/>'+
+  '<rect x="14" y="20" width="68" height="58" rx="6" fill="url(#tvst)" opacity=".35"/>'+
+  '<defs><pattern id="tvst" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="2" fill="#fff"/><rect y="2" width="4" height="2" fill="#888"/></pattern></defs>'+
+  '<circle cx="93" cy="32" r="5" fill="#181410"/><circle cx="93" cy="48" r="5" fill="#181410"/>'+
+  '<rect x="20" y="86" width="12" height="6" fill="#181410"/><rect x="78" y="86" width="12" height="6" fill="#181410"/>'+
+  '</svg>';
+
+/* ---------- data ---------- */
+const GENS = [
+  {id:"cranes",  name:"Fold Envelopes (Part-Time)", icon:"envelope", desc:"A yen per fold. The quiet life.",            base:15,     pps:0.1,
+   flavor:"Nanako: \"Wow, you're really good at folding!\""},
+  {id:"study",   name:"Study at the Library",        icon:"book",     desc:"Knowledge... probably increased.",           base:100,    pps:1,
+   flavor:"You feel smarter. Probably."},
+  {id:"chie",    name:"Training with Chie",          icon:"kick",     desc:"500 kicks each. No excuses.",                base:1100,   pps:8,
+   flavor:"Chie: \"Trial of the Dragon! Again! From the top!\""},
+  {id:"junes",   name:"Shift at Junes",              icon:"bag",      desc:"Every day's great at your Junes!",           base:12000,  pps:47,
+   flavor:"Yosuke: \"Dude, you're making me look bad in front of my dad.\""},
+  {id:"aiya",    name:"Aiya Beef Bowl Challenge",    icon:"bowl",     desc:"Mega Bowl pays ×4 on rainy days.",           base:130000, pps:260,
+   flavor:"Aiya: \"Finish it and it's free. Nobody finishes it.\""},
+  {id:"fishing", name:"Fishing at Samegawa",         icon:"fish",     desc:"The river guardian lurks below.",            base:1.4e6,  pps:1400,
+   flavor:"The old fisherman nods. You're one of them now."},
+  {id:"amagi",   name:"Amagi Inn Retreat",           icon:"fan",      desc:"Hot springs restore the soul.",              base:2.0e7,  pps:7800,
+   flavor:"Yukiko: \"Hehe... *snrk* ...I'm sorry, it's nothing.\""},
+  {id:"kanji",   name:"Kanji's Knit Workshop",       icon:"yarn",     desc:"Tough guys make the cutest plushies.",       base:3.3e8,  pps:44000,
+   flavor:"Kanji: \"Yeah, I made it. You got a problem with that?!\""},
+  {id:"naoto",   name:"Casework with Naoto",         icon:"cap",      desc:"The truth, one deduction at a time.",        base:5.1e9,  pps:260000,
+   flavor:"Naoto: \"The culprit has already revealed themselves.\""},
+  {id:"velvetgen",name:"Velvet Room Sessions",       icon:"door",     desc:"Between dream and reality, mind and matter.",base:7.5e10, pps:1.6e6,
+   flavor:"Igor: \"Welcome to the Velvet Room...\""},
+];
+
+const PERSONAS = [
+  {id:"izanagi",   name:"Izanagi",          arcana:"0 · The Fool",      mult:2,  cost:1e4,   unlock:5e3,   aura:"#7fb2ff",
+   desc:"×2 all gains. The self that faces the fog.",       quote:"Thou art I... and I am thou."},
+  {id:"jackfrost", name:"Jack Frost",       arcana:"I · The Magician",  mult:3,  cost:5e5,   unlock:2.5e5, aura:"#9fe2ff",
+   desc:"×3 all gains. Hee-ho!",                            quote:"Hee-ho! Let's freeze 'em, hee-ho!"},
+  {id:"kingfrost", name:"King Frost",       arcana:"IV · The Emperor",  mult:5,  cost:8e6,   unlock:4e6,   aura:"#ffe27a",
+   desc:"×5 all gains. All hail the frosty king.",          quote:"HEE-HO! Kneel before your king!"},
+  {id:"blackfrost",name:"Black Frost",      arcana:"0 · The Fool",      mult:4,  cost:1.5e8, unlock:7e7,   aura:"#b48cff",
+   desc:"×4 all gains. A naughty little legend.",           quote:"Hee-ho-ho... time to play rough."},
+  {id:"yatagarasu",name:"Yatagarasu",       arcana:"XIX · The Sun",     mult:4,  cost:3e9,   unlock:1.5e9, aura:"#ffb84d",
+   desc:"×4 all gains. The three-legged guide.",            quote:"The sun lights the path to truth."},
+  {id:"trumpeter", name:"Trumpeter",        arcana:"XX · Judgement",    mult:5,  cost:6e10,  unlock:3e10,  aura:"#7fffd4",
+   desc:"×5 all gains. The horn that sounds the end.",      quote:"Let the final trumpet sound."},
+  {id:"yoshitsune",name:"Yoshitsune",       arcana:"XVI · The Tower",   mult:5,  cost:1.2e12,unlock:6e11,  aura:"#ff6b5a",
+   desc:"×5 all gains. Eight ships. One strike.",           quote:"Hassou Tobi. Eight blades, no mercy."},
+  {id:"okami",     name:"Izanagi-no-Okami", arcana:"XXI · The World",   mult:10, cost:5e13,  unlock:2.5e13,aura:"#f2f6ff",
+   desc:"×10 all gains. The truth in its entirety.",        quote:"The fog lifts. The world stands revealed."},
+];
+
+const UPGRADES = [
+  {id:"u_glasses",   name:"Fog-Piercing Glasses",  icon:"glasses", cost:500,
+   desc:"Strikes ×2.",                              flavor:"Teddie made these just for you. The fog can't hide the truth."},
+  {id:"u_card",      name:"Lucky Tarot",           icon:"card",    cost:2500,
+   desc:"Critical chance +5%. Crits hit ×7 — 1 More!", flavor:"A tarot card slipped into your pocket. Feels lucky."},
+  {id:"u_katana",    name:"Golf Club → Katana",    icon:"sword",   cost:1e4,
+   desc:"Strikes ×3.",                              flavor:"Daidara: \"Finally, a real weapon for a real fighter.\""},
+  {id:"u_chie",      name:"Galactic Punt Lessons", icon:"kick",    cost:5e4,
+   desc:"Training with Chie ×2.",                   flavor:"Chie: \"It's all in the hips! And the SPIRIT!\""},
+  {id:"u_junes",     name:"Employee of the Month", icon:"bag",     cost:2.5e5,
+   desc:"Shift at Junes ×2.",                       flavor:"Your photo hangs by the register. Yosuke is devastated."},
+  {id:"u_allout1",   name:"Follow-Up Attack",      icon:"star",    cost:1e6,
+   desc:"All-Out Attack gains ×2.",                 flavor:"Don't let them recover. Hit them again."},
+  {id:"u_rise",      name:"Rise's Full Analysis",  icon:"mic",     cost:5e6,
+   desc:"Critical chance +10%.",                    flavor:"Rise: \"I see their weak point! Go, Senpai!\""},
+  {id:"u_nose",      name:"Teddie's Nose",         icon:"bear",    cost:2.5e7,
+   desc:"Shadows appear more often and drop ×2 Spirit.", flavor:"Teddie: \"My nose never lies! Shadows, beware!\""},
+  {id:"u_blade",     name:"Thousand-Fold Blade",   icon:"sword",   cost:1e8,
+   desc:"Strikes ×5.",                              flavor:"Folded over a thousand times. It hums in your hands."},
+  {id:"u_study",     name:"Group Study Nights",    icon:"book",    cost:5e8,
+   desc:"Envelopes & Library ×3.",                  flavor:"Nanako pours the tea. Everyone actually studies. Mostly."},
+  {id:"u_soul",      name:"Chewing Soul",          icon:"drop",    cost:2e9,
+   desc:"All-Out gauge charges 50% faster.",        flavor:"Tastes like mint and... motivation?"},
+  {id:"u_frost",     name:"Frosty Friendship",     icon:"snow",    cost:1e10,
+   desc:"Jack Frost visits give ×3 Spirit and a 60s Bufu Boost.", flavor:"Hee-ho forever. Best friends, hee-ho!"},
+  {id:"u_compendium",name:"Compendium Discount",   icon:"tome",    cost:5e10,
+   desc:"Persona fusion costs −25%.",               flavor:"Margaret: \"I have recorded your every fusion. This one's on the house.\""},
+  {id:"u_wild",      name:"Wild Card Mastery",     icon:"mask",    cost:1e12,
+   desc:"ALL Spirit gains ×2.",                     flavor:"The Wild Card. Infinite potential, one heart."},
+  {id:"u_fog",       name:"Eyes Through the Fog",  icon:"fog",     cost:1e13,
+   desc:"Foggy days also grant ×2 all gains.",      flavor:"What once blinded you now sharpens you."},
+];
+
+const BGS = [
+  {id:"midnight", name:"Midnight Channel", track:"midnight"},
+  {id:"junes",    name:"Junes",            track:"junes"},
+  {id:"samegawa", name:"Samegawa",         track:"samegawa"},
+  {id:"yasogami", name:"Yasogami High",    track:"yasogami", unlockTotal:1e6,  req:"Reach 1.00M all-time Spirit"},
+  {id:"velvet",   name:"Velvet Room",      track:"velvet",   unlockArcana:1,   req:"Complete 1 New Cycle"},
+];
+
+const WEATHERS = {
+  sun:  {icon:"☀", name:"SUNNY"},
+  cloud:{icon:"☁", name:"CLOUDY"},
+  rain: {icon:"☔", name:"RAINY"},
+  fog:  {icon:"▒", name:"HEAVY FOG"},
+};
+const DAY_MS = 45000;
+const WEEK = ["SUN","MON","TUE","WED","THU","FRI","SAT"];
+const MONTH_LEN = [30,31,30,31,31,30,31,30,31,31,28,31]; // Apr..Mar
+const MONTH_NUM = [4,5,6,7,8,9,10,11,12,1,2,3];
+
+const MILESTONES = [
+  [1e3,  "Igor: \"Ah... your power blossoms like a rare flower.\""],
+  [9999, "Teddie: \"10,000 Spirit?! That's beary impressive!\""],
+  [1e6,  "Rise: \"Senpai! Your readings are completely off the charts!\""],
+  [1e9,  "Margaret: \"My, my. You never cease to entertain.\""],
+  [1e12, "Marie: \"...Not bad. Don't let it go to your head or whatever.\""],
+];
+const SHADOW_TOASTS = [
+  "The Shadow dissolves into mist!",
+  "Shadow down! Nice follow-up!",
+  "You knocked the Shadow's mask clean off!",
+];
+
+const COST_GROWTH = 1.15;
+const SAVE_KEY = "midnightSpiritSave_v1";
+
+/* ---------- state ---------- */
+let S = {
+  spirit: 0,
+  total: 0,
+  allTime: 0,
+  gens: {},
+  personas: {},
+  ups: {},
+  seen: {},
+  milestones: {},
+  arcana: 0,
+  cycles: 0,
+  buyAmt: 1,
+  ao: 0,
+  day: 0,
+  weather: "sun",
+  bg: "midnight",
+  audio: false,
+  buffUntil: 0,
+  last: Date.now()
+};
+GENS.forEach(g => S.gens[g.id] = 0);
+
+/* ---------- math ---------- */
+function arcanaMult(){ return 1 + S.arcana * 0.10; }
+function personaMult(){
+  let m = 1;
+  for (const p of PERSONAS) if (S.personas[p.id]) m *= p.mult;
+  return m;
+}
+function buffActive(){ return Date.now() < S.buffUntil; }
+function globalMult(){
+  let m = personaMult() * arcanaMult();
+  if (S.ups.u_wild) m *= 2;
+  if (S.weather === "fog" && S.ups.u_fog) m *= 2;
+  if (buffActive()) m *= 2;
+  return m;
+}
+function clickUpMult(){
+  let m = 1;
+  if (S.ups.u_glasses) m *= 2;
+  if (S.ups.u_katana)  m *= 3;
+  if (S.ups.u_blade)   m *= 5;
+  if (S.weather === "sun") m *= 1.15;
+  return m;
+}
+function critChance(){
+  let c = 0.05;
+  if (S.ups.u_card) c += 0.05;
+  if (S.ups.u_rise) c += 0.10;
+  return c;
+}
+function genUpMult(g){
+  let m = 1;
+  if (g.id === "chie"  && S.ups.u_chie)  m *= 2;
+  if (g.id === "junes" && S.ups.u_junes) m *= 2;
+  if ((g.id === "cranes" || g.id === "study") && S.ups.u_study) m *= 3;
+  if (g.id === "aiya" && S.weather === "rain") m *= 4;
+  return m;
+}
+function perClick(){ return 1 * clickUpMult() * globalMult(); }
+function perSec(){
+  let p = 0;
+  for (const g of GENS) p += g.pps * (S.gens[g.id]||0) * genUpMult(g);
+  return p * globalMult();
+}
+function genCost(g, n){
+  const owned = S.gens[g.id]||0;
+  const r = COST_GROWTH;
+  return g.base * Math.pow(r, owned) * (Math.pow(r, n) - 1) / (r - 1);
+}
+function personaCost(p){ return p.cost * (S.ups.u_compendium ? 0.75 : 1); }
+function aoChargePerClick(){ return 2 * (S.ups.u_soul ? 1.5 : 1); }
+function arcanaGainNow(){ return Math.max(0, Math.floor(Math.cbrt(S.total / 1e6))); }
+function fmt(n){
+  if (n < 1000) return n < 100 ? n.toFixed(n < 10 && n % 1 ? 1 : 0) : Math.floor(n).toString();
+  const units = ["K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc"];
+  let u = -1;
+  while (n >= 1000 && u < units.length - 1){ n /= 1000; u++; }
+  return n.toFixed(n < 10 ? 2 : n < 100 ? 1 : 0) + units[u];
+}
+
+/* ---------- music & sfx (all original chiptune) ---------- */
+const NOTE_FREQ = (() => {
+  const m = {};
+  const names = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
+  for (let o = 0; o < 8; o++) names.forEach((n,i) => { m[n+o] = 440 * Math.pow(2, (o*12 + i - 57) / 12); });
+  return m;
+})();
+function parseSeq(str, steps){
+  const a = str.trim().split(/\s+/).map(t => t === "." ? null : t);
+  while (a.length < steps) a.push(null);
+  return a.slice(0, steps);
+}
+const TRACKS = [
+  {id:"midnight", name:"Static at Midnight", bpm:124, bars:2,
+   bass:"E2 . . E2 . . E2 G2 . . E2 . D2 . E2 .  E2 . . E2 . . E2 G2 . . A2 . B2 . D3 .",
+   lead:". . E4 . G4 . . E4 . B3 . . . . . .  . . E4 . G4 . A4 . B4 . . G4 E4 . . .",
+   pads:[["E3","G3","B3"],["D3","F#3","A3"]],
+   kick:[0,7,10], snare:[4,12], hat:[0,2,4,6,8,10,12,14]},
+  {id:"junes", name:"Every Day's Great", bpm:128, bars:2,
+   bass:"A2 . A2 . E2 . A2 . F#2 . F#2 . E2 . E2 .  D2 . D2 . E2 . E2 . A2 . E2 . A2 . . .",
+   lead:". . C#4 . E4 . A4 . . F#4 . E4 . . C#4 .  . . D4 . F#4 . A4 . B4 . A4 . F#4 . E4 .",
+   pads:[["A3","C#4","E4"],["D3","F#3","A3"]],
+   kick:[0,8,11], snare:[4,12], hat:[0,2,4,6,8,10,12,14]},
+  {id:"samegawa", name:"Riverbank Breeze", bpm:96, bars:2,
+   bass:"C2 . . . . . . . G2 . . . . . . .  A2 . . . . . . . F2 . . . G2 . . .",
+   lead:". . . . E4 . G4 . . . . . D4 . . .  . . C4 . E4 . . . A4 . G4 . . . . .",
+   pads:[["C3","E3","G3"],["F3","A3","C4"]],
+   kick:[0], snare:[], hat:[4,12], hatVol:0.035, leadType:"triangle", leadVol:0.085, leadLen:0.3},
+  {id:"yasogami", name:"After-School Bell", bpm:112, bars:2,
+   bass:"F2 . . F2 . . C2 . D2 . . D2 . . C2 .  A#2 . . A#2 . . C3 . F2 . . F2 C2 . . .",
+   lead:". . A4 . G4 . F4 . . . D4 . F4 . . .  . . D4 . F4 . G4 . A4 . . C5 A4 . G4 .",
+   pads:[["F3","A3","C4"],["A#2","D3","F3"]],
+   kick:[0,8], snare:[4,12], hat:[0,2,4,6,8,10,12,14], leadVol:0.055},
+  {id:"velvet", name:"Blue Velvet Dream", bpm:84, bars:4,
+   bass:"D2 . . . . . . . . . . . . . . .  G2 . . . . . . . . . . . . . . .  A#2 . . . . . . . . . . . . . . .  A2 . . . . . . . . . . . . . . .",
+   lead:"D4 . F4 . A4 . F4 . D4 . F4 . A4 . D5 .  D4 . G4 . A#4 . G4 . D4 . G4 . A#4 . D5 .  D4 . F4 . A#4 . F4 . D4 . F4 . A#4 . D5 .  C#4 . E4 . A4 . E4 . C#4 . E4 . A4 . C#5 .",
+   pads:[["D3","F3","A3"],["D3","G3","A#3"],["D3","F3","A#3"],["C#3","E3","A3"]],
+   kick:[0], snare:[], hat:[8], hatVol:0.025, leadType:"triangle", leadVol:0.09, leadLen:0.35, bassLen:1.4, bassType:"triangle"},
+];
+
+const Music = {
+  ctx:null, master:null, noise:null, on:false, track:null, step:0, nextT:0, timer:null,
+  ensure(){
+    if (!this.ctx){
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return false;
+      this.ctx = new AC();
+      this.master = this.ctx.createGain();
+      this.master.gain.value = 0.5;
+      this.master.connect(this.ctx.destination);
+      const b = this.ctx.createBuffer(1, this.ctx.sampleRate, this.ctx.sampleRate);
+      const d = b.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random()*2 - 1;
+      this.noise = b;
+    }
+    if (this.ctx.state === "suspended") this.ctx.resume();
+    return true;
+  },
+  osc(type, freq, t, dur, vol, lp){
+    if (!freq) return;
+    const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+    o.type = type; o.frequency.value = freq;
+    let node = o;
+    if (lp){
+      const f = this.ctx.createBiquadFilter();
+      f.type = "lowpass"; f.frequency.value = lp;
+      o.connect(f); node = f;
+    }
+    node.connect(g); g.connect(this.master);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.start(t); o.stop(t + dur + 0.05);
+  },
+  noiseHit(t, dur, vol, kind){
+    const src = this.ctx.createBufferSource(); src.buffer = this.noise;
+    const f = this.ctx.createBiquadFilter();
+    f.type = kind === "hat" ? "highpass" : "bandpass";
+    f.frequency.value = kind === "hat" ? 7500 : 1800;
+    const g = this.ctx.createGain();
+    src.connect(f); f.connect(g); g.connect(this.master);
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.start(t); src.stop(t + dur + 0.02);
+  },
+  kick(t){
+    const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+    o.type = "sine";
+    o.frequency.setValueAtTime(150, t);
+    o.frequency.exponentialRampToValueAtTime(45, t + 0.1);
+    g.gain.setValueAtTime(0.5, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.13);
+    o.connect(g); g.connect(this.master);
+    o.start(t); o.stop(t + 0.16);
+  },
+  play(id){
+    if (!this.ensure()) return;
+    const t = TRACKS.find(x => x.id === id) || TRACKS[0];
+    if (!t.bassSeq){
+      t.steps = t.bars * 16;
+      t.bassSeq = parseSeq(t.bass, t.steps);
+      t.leadSeq = parseSeq(t.lead, t.steps);
+    }
+    this.track = t;
+    this.step = 0;
+    this.nextT = this.ctx.currentTime + 0.06;
+    this.on = true;
+    if (!this.timer) this.timer = setInterval(() => this.tick(), 25);
+  },
+  stop(){
+    this.on = false;
+    if (this.timer){ clearInterval(this.timer); this.timer = null; }
+  },
+  tick(){
+    if (!this.on || !this.track) return;
+    const T = this.track, ctx = this.ctx, spb = 60 / T.bpm / 4;
+    while (this.nextT < ctx.currentTime + 0.15){
+      const s = this.step % T.steps, inBar = s % 16, bar = (s - inBar) / 16, t = this.nextT;
+      if (T.kick.includes(inBar))  this.kick(t);
+      if (T.snare.includes(inBar)) this.noiseHit(t, 0.09, 0.16, "snare");
+      if (T.hat.includes(inBar))   this.noiseHit(t, 0.03, T.hatVol || 0.045, "hat");
+      const bn = T.bassSeq[s];
+      if (bn) this.osc(T.bassType || "sawtooth", NOTE_FREQ[bn], t, T.bassLen || 0.24, 0.15, 650);
+      const ln = T.leadSeq[s];
+      if (ln) this.osc(T.leadType || "square", NOTE_FREQ[ln], t, T.leadLen || 0.16, T.leadVol || 0.06, 4200);
+      if (inBar === 0 && T.pads[bar]) T.pads[bar].forEach(n =>
+        this.osc("triangle", NOTE_FREQ[n], t, spb * 16 * 0.95, 0.032, 1200));
+      this.step++;
+      this.nextT += spb;
+    }
+  }
+};
+function sfxReady(){ return S.audio && Music.ctx; }
+function sfxCard(){ if (!sfxReady()) return; const t = Music.ctx.currentTime; Music.noiseHit(t, 0.04, 0.05, "hat"); Music.osc("sine", 1240, t, 0.06, 0.04); }
+function sfxCrit(){ if (!sfxReady()) return; const t = Music.ctx.currentTime; Music.osc("square", NOTE_FREQ["E5"], t, 0.08, 0.07); Music.osc("square", NOTE_FREQ["A5"], t + 0.07, 0.12, 0.07); }
+function sfxBlip(){ if (!sfxReady()) return; Music.osc("square", NOTE_FREQ["A4"], Music.ctx.currentTime, 0.07, 0.05); }
+function sfxFuse(){ if (!sfxReady()) return; const t = Music.ctx.currentTime;
+  const o = Music.ctx.createOscillator(), g = Music.ctx.createGain();
+  o.type = "sine"; o.frequency.setValueAtTime(220, t); o.frequency.exponentialRampToValueAtTime(940, t + 0.4);
+  g.gain.setValueAtTime(0.08, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.45);
+  o.connect(g); g.connect(Music.master); o.start(t); o.stop(t + 0.5);
+}
+function sfxAllOut(){ if (!sfxReady()) return; const t = Music.ctx.currentTime;
+  Music.kick(t); Music.noiseHit(t, 0.3, 0.2, "snare"); Music.kick(t + 0.12); Music.noiseHit(t + 0.16, 0.25, 0.14, "snare");
+}
+function sfxHeeHo(){ if (!sfxReady()) return; const t = Music.ctx.currentTime;
+  Music.osc("square", NOTE_FREQ["G5"], t, 0.09, 0.07); Music.osc("square", NOTE_FREQ["D5"], t + 0.1, 0.16, 0.07);
+}
+function sfxShadow(){ if (!sfxReady()) return; Music.osc("square", NOTE_FREQ["C3"], Music.ctx.currentTime, 0.14, 0.08, 900); }
+
+/* ---------- DOM ---------- */
+const $ = id => document.getElementById(id);
+const elPower=$("power"), elPps=$("pps"), elPpc=$("ppc"), elPersonaName=$("personaName"),
+      elStage=$("stage"), elGens=$("gens"), elUps=$("ups"), elPersonas=$("personas"),
+      elArcana=$("arcana"), elArcanaBonus=$("arcanaBonus"), elArcanaGain=$("arcanaGain"),
+      elCycle=$("cycleBtn"), elArmR=$("armR"), elHeroSvg=$("heroSvg"),
+      elAoFill=$("aoFill"), elAoBtn=$("aoBtn"), elFlash=$("flash"),
+      elPersonaArt=$("personaArt"), elDateTxt=$("dateTxt"), elDowTxt=$("dowTxt"),
+      elWxTxt=$("wxTxt"), elWxNote=$("wxNote"), elBuff=$("buffBadge"),
+      elAudioBtn=$("audioBtn"), elTrackName=$("trackName"), elBgRow=$("bgRow");
+
+function buildGens(){
+  elGens.innerHTML = "";
+  for (const g of GENS){
+    const row = document.createElement("div");
+    row.className = "item"; row.id = "gen_"+g.id;
+    row.innerHTML =
+      '<div class="avatar">'+genIcon(g.icon)+'</div>'+
+      '<div><div class="name">'+g.name+' <span class="owned" id="own_'+g.id+'"></span></div>' +
+      '<div class="desc">'+g.desc+' · <span id="rate_'+g.id+'"></span></div></div>' +
+      '<button id="buy_'+g.id+'"></button>';
+    elGens.appendChild(row);
+    $("buy_"+g.id).addEventListener("click", () => buyGen(g));
+  }
+}
+function buildUps(){
+  elUps.innerHTML = "";
+  for (const u of UPGRADES){
+    const row = document.createElement("div");
+    row.className = "item locked"; row.id = "up_"+u.id;
+    row.title = u.flavor;
+    row.innerHTML =
+      '<div class="avatar">'+upIcon(u.icon)+'</div>'+
+      '<div><div class="name">'+u.name+'</div><div class="desc">'+u.desc+'</div></div>' +
+      '<button id="ubuy_'+u.id+'">Buy · '+fmt(u.cost)+'</button><span class="check">✔ OWNED</span>';
+    elUps.appendChild(row);
+    $("ubuy_"+u.id).addEventListener("click", () => buyUp(u));
+  }
+}
+function buildPersonas(){
+  elPersonas.innerHTML = "";
+  for (const p of PERSONAS){
+    const row = document.createElement("div");
+    row.className = "item locked"; row.id = "pers_"+p.id;
+    row.innerHTML =
+      '<div class="avatar">'+personaSvgFull(p.id)+'</div>'+
+      '<div><div class="name">'+p.name+'<span class="arc">'+p.arcana+'</span></div><div class="desc">'+p.desc+'</div></div>' +
+      '<button id="pbuy_'+p.id+'"></button>';
+    elPersonas.appendChild(row);
+    $("pbuy_"+p.id).addEventListener("click", () => fusePersona(p));
+  }
+}
+function buildBgRow(){
+  elBgRow.innerHTML = "";
+  for (const b of BGS){
+    const btn = document.createElement("button");
+    btn.className = "bgbtn"; btn.id = "bg_"+b.id; btn.textContent = b.name;
+    btn.addEventListener("click", () => pickBg(b));
+    elBgRow.appendChild(btn);
+  }
+}
+
+/* ---------- actions ---------- */
+function bgUnlocked(b){
+  if (b.unlockTotal && S.allTime < b.unlockTotal && S.arcana < 1) return false;
+  if (b.unlockArcana && S.arcana < b.unlockArcana) return false;
+  return true;
+}
+function pickBg(b){
+  if (!bgUnlocked(b)){ toast("Locked — " + b.req); return; }
+  S.bg = b.id;
+  applyBg();
+  if (S.audio) Music.play(b.track);
+  render();
+}
+function applyBg(){
+  document.body.className = "bg-" + S.bg;
+  const b = BGS.find(x => x.id === S.bg) || BGS[0];
+  elTrackName.textContent = S.audio ? "♪ Now playing: " + (TRACKS.find(t=>t.id===b.track)||TRACKS[0]).name : "Original fan-made chiptunes";
+}
+function setAudio(on){
+  S.audio = on;
+  if (on){
+    const b = BGS.find(x => x.id === S.bg) || BGS[0];
+    Music.play(b.track);
+  } else {
+    Music.stop();
+  }
+  elAudioBtn.textContent = "♪ AUDIO: " + (on ? "ON" : "OFF");
+  elAudioBtn.classList.toggle("audio-on", on);
+  applyBg();
+}
+
+function spawnCard(x, y, crit){
+  const c = document.createElement("div");
+  c.className = "tcard";
+  c.style.left = (x - 13) + "px"; c.style.top = (y - 19) + "px";
+  elStage.appendChild(c); setTimeout(() => c.remove(), 330);
+  if (reduceMotion) return;
+  const n = crit ? 8 : 5;
+  for (let i = 0; i < n; i++){
+    const s = document.createElement("div");
+    s.className = "cshard" + (crit ? " gold" : "");
+    s.style.left = x + "px"; s.style.top = y + "px";
+    s.style.setProperty("--dx", (Math.random()*110 - 55) + "px");
+    s.style.setProperty("--dy", (Math.random()*-80 - 14) + "px");
+    s.style.setProperty("--rr", (Math.random()*240 - 120) + "deg");
+    elStage.appendChild(s); setTimeout(() => s.remove(), 520);
+  }
+}
+function strike(ev){
+  let gain = perClick();
+  const crit = Math.random() < critChance();
+  if (crit) gain *= 7;
+  S.spirit += gain; S.total += gain; S.allTime += gain;
+  S.ao = Math.min(100, S.ao + aoChargePerClick());
+
+  // slash pose
+  elStage.classList.add("punch");
+  elArmR.setAttribute("transform","rotate(-70 132 128)");
+  setTimeout(() => {
+    elStage.classList.remove("punch");
+    elArmR.removeAttribute("transform");
+  }, 110);
+
+  const r = elStage.getBoundingClientRect();
+  const x = ev && ev.clientX ? ev.clientX - r.left : r.width/2;
+  const y = ev && ev.clientY ? ev.clientY - r.top : r.height/2;
+  spawnCard(x, y, crit);
+  const fl = document.createElement("div");
+  fl.className = "float-num" + (crit ? " crit" : "");
+  fl.textContent = crit ? "1 MORE! +" + fmt(gain) : "+" + fmt(gain);
+  fl.style.left = (x - 10) + "px"; fl.style.top = (y - 26) + "px";
+  elStage.appendChild(fl); setTimeout(() => fl.remove(), 900);
+  if (!reduceMotion){
+    const im = document.createElement("div");
+    im.className = "impact";
+    im.style.left = (x - 13) + "px"; im.style.top = (y - 13) + "px";
+    elStage.appendChild(im); setTimeout(() => im.remove(), 260);
+  }
+  if (crit) sfxCrit(); else sfxCard();
+  checkMilestones();
+}
+function buyGen(g){
+  const n = S.buyAmt;
+  const cost = genCost(g, n);
+  if (S.spirit < cost) return;
+  S.spirit -= cost;
+  S.gens[g.id] += n;
+  sfxBlip();
+  if (!S.seen[g.id]){ S.seen[g.id] = true; toast(g.flavor); }
+}
+function buyUp(u){
+  if (S.ups[u.id] || S.spirit < u.cost) return;
+  S.spirit -= u.cost;
+  S.ups[u.id] = true;
+  sfxBlip();
+  toast(u.name + " — " + u.flavor);
+  render(true);
+}
+function fusePersona(p){
+  const cost = personaCost(p);
+  if (S.personas[p.id] || S.spirit < cost) return;
+  S.spirit -= cost;
+  S.personas[p.id] = true;
+  document.documentElement.style.setProperty("--aura", p.aura);
+  elFlash.classList.remove("go"); void elFlash.offsetWidth; elFlash.classList.add("go");
+  if (!reduceMotion){ elStage.classList.add("shake"); setTimeout(()=>elStage.classList.remove("shake"), 520); }
+  sfxFuse();
+  toast(p.name + " fused! All Spirit gains ×" + p.mult + ".");
+  setTimeout(() => toast(p.name + ": \"" + p.quote + "\""), 450);
+  render(true);
+}
+function fireAllOut(){
+  if (S.ao < 100) return;
+  S.ao = 0;
+  let gain = Math.max(perClick() * 150, perSec() * 60);
+  if (S.ups.u_allout1) gain *= 2;
+  S.spirit += gain; S.total += gain; S.allTime += gain;
+  if (!reduceMotion){
+    const d = document.createElement("div");
+    d.className = "aoburst";
+    d.innerHTML = '<div class="aostar"></div><div class="aotext">FINISH!</div>';
+    elStage.appendChild(d); setTimeout(() => d.remove(), 900);
+    elStage.classList.add("shake"); setTimeout(()=>elStage.classList.remove("shake"), 520);
+  }
+  sfxAllOut();
+  toast("ALL-OUT ATTACK! +" + fmt(gain) + " Spirit!");
+  checkMilestones();
+}
+function doCycle(){
+  const gain = arcanaGainNow();
+  if (gain < 1) return;
+  S.arcana += gain;
+  S.cycles += 1;
+  S.spirit = 0; S.total = 0; S.ao = 0; S.seen = {}; S.milestones = {}; S.buffUntil = 0;
+  GENS.forEach(g => S.gens[g.id] = 0);
+  PERSONAS.forEach(p => delete S.personas[p.id]);
+  UPGRADES.forEach(u => delete S.ups[u.id]);
+  document.documentElement.style.setProperty("--aura", "#6ca0ff");
+  toast("NEW CYCLE! +" + gain + " Arcana Card" + (gain>1?"s":"") + ". Your bonds carry over.");
+  setTimeout(() => toast("Igor: \"Welcome back, dear guest. Your journey begins anew...\""), 500);
+  save();
+  render(true);
+}
+function checkMilestones(){
+  for (let i = 0; i < MILESTONES.length; i++){
+    if (!S.milestones[i] && S.spirit > MILESTONES[i][0]){
+      S.milestones[i] = true;
+      toast(MILESTONES[i][1]);
+    }
+  }
+}
+
+/* ---------- special events ---------- */
+let shadowTimer = null;
+function shadowDelay(){
+  let d = 45000 + Math.random() * 65000;
+  if (S.weather === "fog") d *= 0.35;
+  if (S.ups.u_nose) d *= 0.65;
+  return d;
+}
+function scheduleShadow(){
+  clearTimeout(shadowTimer);
+  shadowTimer = setTimeout(spawnShadow, shadowDelay());
+}
+function spawnShadow(){
+  if (S.total < 1000 || document.hidden){ scheduleShadow(); return; }
+  const b = document.createElement("button");
+  b.className = "shadowmob";
+  b.setAttribute("aria-label","A Shadow appeared! Click to defeat it for bonus Spirit");
+  b.innerHTML = SHADOW_SVG;
+  b.style.left = (10 + Math.random() * 70) + "%";
+  b.style.top = (8 + Math.random() * 45) + "%";
+  b.addEventListener("click", (ev) => {
+    ev.stopPropagation();
+    let gain = Math.max(perClick() * 120, perSec() * 45);
+    if (S.ups.u_nose) gain *= 2;
+    if (S.weather === "fog") gain *= 2;
+    S.spirit += gain; S.total += gain; S.allTime += gain;
+    sfxShadow();
+    toast(SHADOW_TOASTS[Math.floor(Math.random()*SHADOW_TOASTS.length)] + " +" + fmt(gain) + " Spirit.");
+    b.remove();
+    checkMilestones();
+  }, {once:true});
+  elStage.appendChild(b);
+  setTimeout(() => { if (b.isConnected){ b.remove(); } }, 6500);
+  scheduleShadow();
+}
+
+let frostTimer = null;
+function scheduleFrost(first){
+  clearTimeout(frostTimer);
+  frostTimer = setTimeout(spawnFrost, first ? 90000 + Math.random() * 90000 : 150000 + Math.random() * 150000);
+}
+function spawnFrost(){
+  if (S.total < 500 || document.hidden){ scheduleFrost(); return; }
+  const b = document.createElement("button");
+  b.className = "frostvisit";
+  b.setAttribute("aria-label","Jack Frost is passing by! Click him for a frosty bonus");
+  b.innerHTML = personaSvgFull("jackfrost");
+  if (reduceMotion){
+    b.style.left = (20 + Math.random() * 55) + "%";
+    setTimeout(() => { if (b.isConnected) b.remove(); }, 8000);
+  } else {
+    b.classList.add("walking");
+    b.addEventListener("animationend", () => { if (b.isConnected) b.remove(); });
+  }
+  b.addEventListener("click", (ev) => {
+    ev.stopPropagation();
+    let gain = Math.max(perClick() * 200, perSec() * 90);
+    if (S.ups.u_frost) gain *= 3;
+    const secs = S.ups.u_frost ? 60 : 30;
+    S.spirit += gain; S.total += gain; S.allTime += gain;
+    S.buffUntil = Date.now() + secs * 1000;
+    sfxHeeHo();
+    toast("Jack Frost: \"Hee-ho!! Cool moves, hee-ho!\" +" + fmt(gain) + " Spirit · Bufu Boost ×2 for " + secs + "s!");
+    b.remove();
+    checkMilestones();
+  }, {once:true});
+  elStage.appendChild(b);
+  scheduleFrost();
+}
+
+function spawnMidnightTV(){
+  const b = document.createElement("button");
+  b.className = "tvevent";
+  b.setAttribute("aria-label","The Midnight Channel is on! Click the TV");
+  b.innerHTML = TV_SVG;
+  b.style.left = (15 + Math.random() * 55) + "%";
+  b.style.top = (12 + Math.random() * 35) + "%";
+  b.addEventListener("click", (ev) => {
+    ev.stopPropagation();
+    const gain = Math.max(perClick() * 600, perSec() * 240);
+    S.spirit += gain; S.total += gain; S.allTime += gain;
+    sfxAllOut();
+    toast("You watched the Midnight Channel... a surge of Spirit! +" + fmt(gain) + "!");
+    b.remove();
+    checkMilestones();
+  }, {once:true});
+  elStage.appendChild(b);
+  setTimeout(() => { if (b.isConnected){ b.remove(); } }, 10000);
+}
+
+/* ---------- weather & calendar ---------- */
+let dayStart = Date.now();
+function rollWeather(){
+  const r = Math.random();
+  return r < .40 ? "sun" : r < .65 ? "cloud" : r < .85 ? "rain" : "fog";
+}
+function advanceDays(){
+  let rolled = false, tvDue = false;
+  while (Date.now() - dayStart >= DAY_MS){
+    dayStart += DAY_MS;
+    const prev = S.weather;
+    S.day++;
+    S.weather = rollWeather();
+    rolled = true;
+    if (prev === "rain") tvDue = true;
+  }
+  if (!rolled) return;
+  if (tvDue){
+    toast("Midnight... a figure appears on the screen.");
+    spawnMidnightTV();
+  }
+  if (S.weather === "fog") toast("A heavy fog rolls into Inaba... Shadows stir.");
+  else if (S.weather === "rain") toast("Rain today — Aiya's Mega Beef Bowl Challenge is ON (×4)!");
+}
+function calDate(){
+  let pos = 10 + S.day, mi = 0; // day 0 = April 11
+  while (pos >= MONTH_LEN[mi]){ pos -= MONTH_LEN[mi]; mi = (mi + 1) % 12; }
+  return MONTH_NUM[mi] + "/" + (pos + 1);
+}
+function renderDate(){
+  elDateTxt.textContent = calDate();
+  const dow = WEEK[(S.day + 1) % 7];
+  elDowTxt.textContent = dow;
+  elDowTxt.className = "dow" + (dow === "SUN" ? " sun" : dow === "SAT" ? " sat" : "");
+  const w = WEATHERS[S.weather] || WEATHERS.sun;
+  elWxTxt.textContent = w.icon + " " + w.name;
+  elWxNote.textContent =
+    S.weather === "sun"   ? "Sunny — strikes +15%." :
+    S.weather === "rain"  ? "Rainy — Aiya pays ×4. Watch the TV at midnight..." :
+    S.weather === "fog"   ? "Heavy fog — Shadows swarm: more spawns, ×2 loot." + (S.ups.u_fog ? " Your eyes pierce it: all gains ×2." : "") :
+    "Cloudy — a quiet day in Inaba.";
+}
+
+/* ---------- aura particles ---------- */
+if (!reduceMotion){
+  setInterval(() => {
+    if (document.hidden) return;
+    const p = document.createElement("div");
+    p.className = "particle";
+    const r = elStage.getBoundingClientRect();
+    p.style.left = (r.width/2 - 70 + Math.random()*140) + "px";
+    p.style.top = (r.height - 30 - Math.random()*40) + "px";
+    elStage.appendChild(p);
+    setTimeout(() => p.remove(), 1350);
+  }, 200);
+}
+
+/* ---------- render ---------- */
+function currentPersona(){
+  let cur = null;
+  for (const p of PERSONAS) if (S.personas[p.id]) cur = p;
+  return cur;
+}
+function applyLook(){
+  const cur = currentPersona();
+  elPersonaArt.innerHTML = cur ? personaSvgFull(cur.id) : "";
+  document.documentElement.style.setProperty("--aura", cur ? cur.aura : "#6ca0ff");
+  elPersonaName.textContent = cur ? cur.name + " — " + cur.arcana : "No Persona — face the fog";
+}
+function render(structural){
+  elPower.textContent = fmt(S.spirit);
+  elPps.textContent = fmt(perSec()) + " /sec";
+  elPpc.textContent = fmt(perClick()) + " /strike";
+  if (structural) applyLook();
+  renderDate();
+
+  // buff badge
+  if (buffActive()){
+    elBuff.textContent = "BUFU BOOST ×2 · " + Math.ceil((S.buffUntil - Date.now())/1000) + "s";
+    elBuff.classList.add("on");
+  } else {
+    elBuff.classList.remove("on");
+  }
+
+  for (const g of GENS){
+    const n = S.buyAmt, cost = genCost(g, n);
+    $("own_"+g.id).textContent = S.gens[g.id] ? "×" + S.gens[g.id] : "";
+    $("rate_"+g.id).textContent = "+" + fmt(g.pps * genUpMult(g) * globalMult()) + "/s each";
+    const b = $("buy_"+g.id);
+    b.textContent = "Do ×" + n + " · " + fmt(cost);
+    b.disabled = S.spirit < cost;
+  }
+
+  let anyUp = false;
+  for (const u of UPGRADES){
+    const row = $("up_"+u.id);
+    const visible = S.ups[u.id] || S.allTime >= u.cost / 5;
+    row.classList.toggle("locked", !visible);
+    row.classList.toggle("bought", !!S.ups[u.id]);
+    if (visible) anyUp = true;
+    if (!S.ups[u.id]) $("ubuy_"+u.id).disabled = S.spirit < u.cost;
+  }
+  $("upHint").style.display = anyUp ? "none" : "block";
+
+  let anyPers = false;
+  for (const p of PERSONAS){
+    const row = $("pers_"+p.id);
+    const visible = S.personas[p.id] || S.total >= p.unlock || S.allTime >= p.unlock;
+    row.classList.toggle("locked", !visible);
+    row.classList.toggle("bought", !!S.personas[p.id]);
+    if (visible) anyPers = true;
+    if (!S.personas[p.id]){
+      const btn = $("pbuy_"+p.id);
+      btn.textContent = "Fuse · " + fmt(personaCost(p));
+      btn.disabled = S.spirit < personaCost(p);
+    }
+  }
+  $("persHint").style.display = anyPers ? "none" : "block";
+
+  // backdrops
+  for (const b of BGS){
+    const btn = $("bg_"+b.id);
+    const unlocked = bgUnlocked(b);
+    btn.classList.toggle("active", S.bg === b.id);
+    btn.classList.toggle("lockd", !unlocked);
+    btn.textContent = (unlocked ? "" : "🔒 ") + b.name;
+    btn.title = unlocked ? "Switch backdrop to " + b.name : (b.req || "Locked");
+  }
+
+  // all-out
+  elAoFill.style.width = S.ao + "%";
+  elAoBtn.disabled = S.ao < 100;
+  elAoBtn.textContent = S.ao < 100 ? "All-Out " + Math.floor(S.ao) + "%" : "ALL-OUT ATTACK!";
+
+  // velvet room
+  const gain = arcanaGainNow();
+  elArcana.textContent = S.arcana;
+  elArcanaBonus.textContent = S.arcana * 10;
+  elArcanaGain.textContent = gain + " card" + (gain===1?"":"s");
+  if (S.total >= 1e6){
+    elCycle.disabled = gain < 1;
+    elCycle.textContent = "Begin New Cycle (+" + gain + ")";
+  } else {
+    elCycle.disabled = true;
+    elCycle.textContent = "Requires " + fmt(1e6) + " total Spirit (" + fmt(S.total) + ")";
+  }
+}
+
+/* ---------- toast ---------- */
+function toast(msg){
+  const t = document.createElement("div");
+  t.className = "toast"; t.textContent = msg;
+  $("toasts").appendChild(t);
+  setTimeout(() => t.remove(), 4600);
+}
+
+/* ---------- save / load ---------- */
+function save(){
+  S.last = Date.now();
+  store.set(SAVE_KEY, JSON.stringify(S));
+}
+function load(){
+  const raw = store.get(SAVE_KEY);
+  if (!raw) return;
+  try {
+    const d = JSON.parse(raw);
+    Object.assign(S, d);
+    if (!S.seen) S.seen = {};
+    if (!S.ups) S.ups = {};
+    if (!S.personas) S.personas = {};
+    if (!S.milestones) S.milestones = {};
+    if (S.ao == null) S.ao = 0;
+    if (S.day == null) S.day = 0;
+    if (!S.weather) S.weather = "sun";
+    if (!S.bg || !BGS.some(b => b.id === S.bg)) S.bg = "midnight";
+    GENS.forEach(g => { if (S.gens[g.id] == null) S.gens[g.id] = 0; });
+    const elapsed = Math.min((Date.now() - (d.last||Date.now())) / 1000, 8*3600);
+    if (elapsed > 60){
+      const gain = perSec() * elapsed * 0.5;
+      if (gain > 0){
+        S.spirit += gain; S.total += gain; S.allTime += gain;
+        toast("While you were away, your bonds kept training: +" + fmt(gain) + " Spirit.");
+      }
+    }
+  } catch(e){ /* corrupted save; start fresh */ }
+}
+
+/* ---------- wire up ---------- */
+buildGens();
+buildUps();
+buildPersonas();
+buildBgRow();
+load();
+applyBg();
+applyLook();
+render(true);
+scheduleShadow();
+scheduleFrost(true);
+
+elStage.addEventListener("click", strike);
+$("buyAmt").addEventListener("click", () => {
+  S.buyAmt = S.buyAmt === 1 ? 10 : S.buyAmt === 10 ? 100 : 1;
+  $("buyAmt").textContent = "Buy ×" + S.buyAmt;
+  render();
+});
+elAoBtn.addEventListener("click", fireAllOut);
+elCycle.addEventListener("click", doCycle);
+elAudioBtn.addEventListener("click", () => setAudio(!S.audio));
+$("saveBtn").addEventListener("click", () => { save(); toast("Progress saved."); });
+$("wipeBtn").addEventListener("click", () => {
+  if (confirm("Wipe all progress, including Arcana Cards?")){
+    store.del(SAVE_KEY); location.reload();
+  }
+});
+// resume saved audio preference on first interaction (browser autoplay rules)
+if (S.audio){
+  S.audio = false;
+  document.addEventListener("pointerdown", () => { setAudio(true); }, {once:true});
+  elAudioBtn.textContent = "♪ AUDIO: ON (click anywhere)";
+}
+
+setInterval(() => {
+  const gain = perSec() / 10;
+  S.spirit += gain; S.total += gain; S.allTime += gain;
+  advanceDays();
+  checkMilestones();
+  render();
+}, 100);
+
+setInterval(save, 10000);
+window.addEventListener("beforeunload", save);
+</script>
+</body>
+</html>
